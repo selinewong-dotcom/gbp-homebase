@@ -1,0 +1,10 @@
+node_modules/
+dist/
+.env*
+!.env.example
+*.local.json
+.sites-runtime/
+.openai/
+.DS_Store
+
+target/

@@ -1,0 +1,15 @@
+{
+  "chainId": 1,
+  "home": "tGBP",
+  "factory": "0x1f98431c8ad98523631ae4a59f267346ea31f984",
+  "router": "0xe592427a0aece92de3edee1f18e0157c05861564",
+  "nativeGbpUrl": "https://api.exchange.coinbase.com/products/ETH-GBP/ticker",
+  "tokens": {
+    "tGBP": { "address": "0x27f6c8289550fce67f6b50bed1f519966afe5287", "decimals": 18 },
+    "USDC": { "address": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48", "decimals": 6 }
+  },
+  "pairs": [
+    ["tGBP", "USDC", 100],
+    ["tGBP", "USDC", 500]
+  ]
+}

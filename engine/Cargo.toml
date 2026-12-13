@@ -1,0 +1,14 @@
+[package]
+name = "homebase"
+version = "2.2.0"
+edition = "2024"
+
+[dependencies]
+ruint = "1.21"
+serde = {version="1", features=["derive"]}
+serde_json = "1"
+tokio = {version="1", features=["rt-multi-thread","macros","time","sync","net","io-util"]}
+futures-util = {version="0.3", features=["sink"]}
+reqwest = {version="0.13", default-features=false, features=["json","rustls"]}
+chrono = {version="0.4", default-features=false, features=["std"]}
+tracing = "0.1"

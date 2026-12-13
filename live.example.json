@@ -1,0 +1,17 @@
+{
+  "chainId": 0,
+  "home": "GBPe",
+  "factory": "",
+  "router": "",
+  "nativeGbpUrl": "",
+  "tokens": {
+    "GBPe": { "address": "", "decimals": 6 },
+    "USDC": { "address": "", "decimals": 6 },
+    "EURC": { "address": "", "decimals": 6 }
+  },
+  "pairs": [
+    ["GBPe", "USDC", 500],
+    ["USDC", "EURC", 100],
+    ["EURC", "GBPe", 500]
+  ]
+}
