@@ -1,6 +1,6 @@
 # GBP Homebase 2.2
 
-GBP Homebase combines Raven's route search with Market Desk's FX monitor. It opens in **Paper** mode using **Public data**. You can check market prices without a wallet, API key or funded account.
+jumps on raven arbitrage route search with market desk dashboard + engine. it opens in **Paper** mode using **Public data**. no need for wallet/API key/funded account.
 
 ## Try the dashboard
 
