@@ -32,12 +32,6 @@ Open `dist/index.html` in a current browser. The standalone build is paper only.
 3. **Simulate Atomic Hop** records a public quote in the session history. It changes no pool balances and sends no transaction. Quotes expire after five seconds. A positive estimate does not prove a trade will execute.
 4. **Demo** switches both FX and pools to simulated data. Choose GBPe, tGBP or VGBP, then compare £100, £1,000 and £5,000. Demo fills affect the simulated reserves for that session. Reconnecting resets the Rust demo. Reloading clears the history.
 
-### What max slippage means
-
-Suppose you expect £1,010 back. At 0.1% slippage, the most you would accept losing from that quote is £1.01. If the return falls below £1,008.99, the swap stops. The quote already includes pool fees and the price change caused by your trade.
-
-Live swaps must also return more than the starting amount plus the estimated network fee (gas). The higher minimum applies. A failed transaction can still cost gas.
-
 ## Public data and freshness
 
 | Data | Source | How the desk uses it |
