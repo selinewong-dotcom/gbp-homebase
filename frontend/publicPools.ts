@@ -1,3 +1,4 @@
+import { marketRequest } from './ios.ts'
 // Mainnet read-only market data. No account, wallet or transaction-sending RPC.
 import { discover, inputRaw, value } from './demo/brain.ts'
 import type { Pair, Leg, Quote } from './demo/brain.ts'
@@ -65,7 +66,7 @@ function makeBatch(rpc: string, signal: AbortSignal): Batch {
     const out: unknown[] = []
     for (let start = 0; start < jobs.length; start += 20) {
       const calls = jobs.slice(start, start + 20).map((job, id) => ({ jsonrpc: '2.0', id, ...job }))
-      const response = await fetch(rpc, {
+      const response = await marketRequest(rpc, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         cache: 'no-store',
@@ -113,7 +114,7 @@ async function nativeRate(signal: AbortSignal): Promise<Native | undefined> {
     'https://api.kraken.com/0/public/Trades?pair=ETHGBP&count=1',
   ]) {
     try {
-      const res = await fetch(url, {
+      const res = await marketRequest(url, {
         signal: AbortSignal.any([signal, AbortSignal.timeout(1950)]),
         cache: 'no-store',
       })

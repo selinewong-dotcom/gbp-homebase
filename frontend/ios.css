@@ -1,0 +1,291 @@
+/* the web view already sits within the phone's safe area. */
+html.ios {
+  -webkit-text-size-adjust: 100%;
+  overscroll-behavior-x: none;
+}
+.ios body {
+  min-width: 0;
+  overflow-x: clip;
+}
+.ios button,
+.ios select,
+.ios a,
+.ios label {
+  touch-action: manipulation;
+}
+.ios button,
+.ios .amount,
+.ios .home,
+.ios .filters label,
+.ios .custom input {
+  min-height: 44px;
+}
+.ios .icon,
+.ios .slip-label button {
+  min-width: 44px;
+}
+.ios .icon svg,
+.ios .slip-label button svg {
+  width: 19px;
+  height: 19px;
+}
+.ios .slip-label button {
+  display: grid;
+  place-content: center;
+}
+.ios .home select,
+.ios .custom input {
+  font-size: 1rem;
+}
+.ios .ticket {
+  font-size: 0.94rem;
+  gap: 9px;
+}
+.ios .slip-label {
+  margin-block: -6px;
+  gap: 0;
+}
+.ios .choices button,
+.ios .pool-info,
+.ios nav button,
+.ios .source-table {
+  font-size: 0.875rem;
+}
+.ios .ticket .primary {
+  height: 48px;
+  font-size: 1rem;
+}
+.ios .bar {
+  flex-wrap: wrap;
+  height: auto;
+  gap: 0 4px;
+  padding: 3px 0 8px;
+}
+.ios .tools {
+  gap: 0;
+}
+.ios .paper-info,
+.ios .route-shortcut {
+  gap: 5px;
+  font-size: 0.875rem;
+  font-weight: 550;
+  color: #8ed0ff;
+}
+.ios nav {
+  order: 4;
+  width: 100%;
+  height: auto;
+  gap: 10px;
+  padding: 0 5px;
+}
+.ios nav button {
+  text-transform: none;
+  letter-spacing: normal;
+}
+.ios .pool-switch {
+  padding: 0;
+  flex: 1;
+  min-width: 0;
+}
+.ios nav .device-history {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  padding-inline: 7px;
+}
+.ios .pool-switch button[aria-pressed='true'] {
+  box-shadow: none;
+}
+.ios .pool-switch button:last-child[aria-pressed='true'] {
+  color: #ffd69f;
+  border-color: #b6874e;
+  background: #392a1a;
+}
+.ios .fx .fx-options {
+  gap: 0;
+}
+.ios .fx .fx-options button {
+  min-width: 0;
+  flex: 1;
+  padding-inline: 2px;
+}
+.ios .fx .fx-options i {
+  margin-inline: 1px;
+}
+.ios .fx .fx-foot {
+  padding-block: 0;
+}
+.ios .fx .fx-foot,
+.ios .fx .asof {
+  font-size: 0.75rem;
+}
+.ios .fx .fx-canvas {
+  touch-action: pan-y pinch-zoom;
+}
+.ios .feed {
+  height: auto;
+}
+.ios .feed-body {
+  flex: none;
+  height: auto;
+  max-height: min(70vh, 650px);
+}
+.ios .pool-info a,
+.ios footer a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+.ios .details,
+.ios .pool-info .between,
+.ios .slip-example .between,
+.ios .source-table .between {
+  flex-wrap: wrap;
+  gap: 2px 6px;
+}
+.ios dialog {
+  max-height: 92dvh;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+.ios dialog section {
+  padding: 17px;
+}
+.ios dialog .close {
+  top: 5px;
+  right: 5px;
+}
+.ios dialog h2 {
+  margin-right: 32px;
+}
+.ios .source-table .between {
+  display: grid;
+  grid-template-columns: 3rem 1fr;
+  border-bottom: 1px solid var(--line);
+  padding-block: 7px;
+}
+.ios .source-table time {
+  text-align: left;
+  grid-column: 2;
+}
+.ios .source-table .between:last-child {
+  border-bottom: none;
+}
+@media (max-width: 680px) {
+  .ios .fx .fx-header {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 0;
+    padding-block: 0;
+  }
+  .ios .fx .fx-source {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    justify-content: space-between;
+    font-size: 0.8rem;
+    border-top: 1px solid var(--rim);
+  }
+  .ios .fx .fx-source svg:first-child {
+    display: none;
+  }
+  .ios .fx .fx-source svg:last-child {
+    display: block;
+  }
+  .ios .fx .fx-prices {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+  .ios .fx .fx-options {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+  }
+  .ios .fx .fx-options i {
+    display: none;
+  }
+  .ios .fx .fx-canvas {
+    height: clamp(185px, 28svh, 270px);
+  }
+  .ios .fx.fx-expanded .fx-canvas {
+    height: auto;
+  }
+  .ios .breakdown {
+    padding: 12px var(--pad);
+  }
+  .ios .breakdown .between {
+    padding: 0;
+    gap: 5px;
+    flex-wrap: wrap;
+  }
+  .ios .summary {
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  /* keep every leg visible without panning a six-column table. */
+  .ios .table-wrap :is(table, tbody) {
+    display: block;
+    white-space: normal;
+  }
+  .ios .table-wrap thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .ios .table-wrap tbody tr {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    border-top: 1px solid var(--rim);
+    gap: 3px 10px;
+    padding-block: 9px;
+  }
+  .ios .blotter tbody tr {
+    padding-inline: var(--pad);
+  }
+  .ios .blotter td:nth-child(2) {
+    grid-column: 1 / -1;
+    grid-row: 1;
+  }
+  .ios .blotter .path {
+    flex-wrap: wrap;
+  }
+  .ios .table-wrap td {
+    display: block;
+    padding: 0;
+    border: 0;
+    font-size: 0.85rem;
+    text-align: right;
+    overflow-wrap: anywhere;
+  }
+  .ios .table-wrap td:first-child {
+    text-align: left;
+  }
+  .ios .table-wrap td[data-field] {
+    display: flex;
+    justify-content: space-between;
+    gap: 5px;
+  }
+  .ios td[data-field]::before {
+    content: attr(data-field);
+    color: var(--muted);
+    font-weight: 400;
+  }
+}
+@media (max-width: 360px) {
+  .ios .brand h1 {
+    font-size: 0.96rem;
+  }
+  .ios .pool-switch button,
+  .ios .paper-info,
+  .ios nav .device-history {
+    padding: 0;
+    font-size: 0.8rem;
+  }
+  .ios .fx .currency {
+    padding-inline: 5px;
+  }
+  .ios .fx .asof {
+    font-size: 0.71rem;
+  }
+}

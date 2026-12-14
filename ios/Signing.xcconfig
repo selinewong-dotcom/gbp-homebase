@@ -1,0 +1,8 @@
+// placeholder for simulator builds. use your registered bundle id for distribution.
+PRODUCT_BUNDLE_IDENTIFIER = com.example.gbphomebase
+
+// create a sibling file named Signing.local.xcconfig with only the next two
+// assignments, uncommented and using your apple developer team and app id.
+// DEVELOPMENT_TEAM = ABCDE12345
+// PRODUCT_BUNDLE_IDENTIFIER = com.yourdomain.gbphomebase
+#include? "Signing.local.xcconfig"

@@ -1,5 +1,6 @@
 import { canExecute, executeAtomic, getWallet } from 'desk-wallet'
 import { useState, useRef, useEffect } from 'react'
+import { ios, savePaperRecord } from './ios'
 import { publicBook } from './publicPools'
 import type { PublicBook } from './publicPools'
 import { PaperMarket } from './demo/market'
@@ -9,6 +10,7 @@ import type { LiveInfo } from './order'
 export type Receipt = { quote: Quote; hash?: string; public?: boolean }
 type Config = { live: LiveInfo | null; customFx: boolean; public: boolean }
 export async function connectWallet() {
+  if (ios) throw Error('This iPhone beta only supports paper trading.')
   const injected = (window as any).ethereum
   if (!injected) throw Error('Open the local dashboard in a browser with an injected wallet.')
   const [address] = await getWallet(injected).request({ method: 'eth_requestAccounts' })
@@ -16,7 +18,11 @@ export async function connectWallet() {
   return address as string
 }
 export const hosted = import.meta.env.MODE === 'hosted'
-const local = !hosted && location.protocol === 'http:' && ['localhost', '127.0.0.1'].includes(location.hostname)
+const local =
+  !ios &&
+  !hosted &&
+  location.protocol === 'http:' &&
+  ['localhost', '127.0.0.1'].includes(location.hostname)
 export function expiredMarket(book: PublicBook | undefined, now: number) {
   return (
     !book ||
@@ -66,9 +72,15 @@ export function useBook(
   const offline = !local
   const direct = isPublic && (!socket || !config.public)
   const state = direct
-    ? viaServer ? 'Hosted quotes' : 'Browser RPC'
+    ? ios
+      ? 'Public quotes'
+      : viaServer
+        ? 'Hosted quotes'
+        : 'Browser RPC'
     : offline
-      ? hosted ? 'Demo simulator' : 'Browser preview'
+      ? hosted || ios
+        ? 'Demo simulator'
+        : 'Browser preview'
       : socket
         ? 'Rust connected'
         : 'Rust offline'
@@ -77,10 +89,13 @@ export function useBook(
     walletInProgress.current = false
     setPending(false)
     setError(msg)
-    if (item) receipt.current(item)
+    if (item) {
+      receipt.current(item)
+      if (ios && !item.hash) void savePaperRecord(item.quote, !!item.public)
+    }
   }
   useEffect(() => {
-    if (offline) return
+    if (ios || offline) return
     let disposed = false,
       retry: number,
       ws: WebSocket
@@ -191,7 +206,9 @@ export function useBook(
             if (ctl.signal.aborted || seq.current !== id) return
             setFault(
               e instanceof TypeError
-                ? 'Public quotes unavailable. Check your connection or try a current browser.'
+                ? ios
+                  ? 'Public data unavailable. Check your connection or use Demo.'
+                  : 'Public quotes unavailable. Check your connection or try a current browser.'
                 : (e as Error).message,
             )
             setMarket(undefined)
@@ -246,6 +263,7 @@ export function useBook(
     if (active.current) return
     try {
       if (
+        (ios && live) ||
         fault ||
         stale(q) ||
         Math.round(q.input * 100) !== Math.round(size * 100) ||
@@ -261,7 +279,7 @@ export function useBook(
         // Public quotes are read-only records. Only an independently configured live
         // connection can reach executeAtomic, even when the home token is identical.
         finish({ quote: q, public: true })
-      } else if (live) {
+      } else if (!ios && live) {
         if (!q.profitable || !config.live || !account || socket?.readyState !== 1)
           throw Error('A profitable live quote and wallet are required.')
         walletInProgress.current = true

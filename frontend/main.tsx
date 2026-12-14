@@ -29,7 +29,10 @@ import { useRates } from './rates'
 import { latest } from './feeds'
 import { currencies } from './fx'
 import type { Receipt } from './desk'
+import { ios, openDeviceHistory } from './ios'
 import './style.css'
+
+if (ios) document.documentElement.classList.add('ios')
 
 function money(n: number) {
   return sign(n) + gbp(n, Math.abs(n) > 0 && Math.abs(n) < 0.01 ? 5 : 2)
@@ -79,10 +82,14 @@ function Slippage({ amount, bps }: { amount: number; bps: number }) {
       </div>
       <p>The quote already includes swap fees and the effect of your trade on the price.</p>
       <p>If you’d get less than your minimum, the swap stops.</p>
-      <p>
-        In Live mode, you must also get back more than you put in plus the estimated network fee (gas).
-        Even a failed swap can cost gas.
-      </p>
+      {ios ? (
+        <p>This beta simulates trades only. No tokens move and no gas is charged.</p>
+      ) : (
+        <p>
+          In Live mode, you must also get back more than you put in plus the estimated network fee
+          (gas). Even a failed swap can cost gas.
+        </p>
+      )}
     </>
   )
 }
@@ -128,10 +135,10 @@ function Breakdown({
                   </div>
                 </td>
                 <td>{l.venue}</td>
-                <td>{(l.fee / 1e4).toFixed(2)}%</td>
-                <td>{l.impact.toFixed(3)}%</td>
-                <td>{nice(l.amount)}</td>
-                <td>{nice(l.output)}</td>
+                <td data-field="Fee">{(l.fee / 1e4).toFixed(2)}%</td>
+                <td data-field="Impact">{l.impact.toFixed(3)}%</td>
+                <td data-field="In">{nice(l.amount)}</td>
+                <td data-field="Out">{nice(l.output)}</td>
               </tr>
             ))}
           </tbody>
@@ -172,8 +179,9 @@ function App() {
   const [demo, setDemo] = useState(false)
   const [customRates, setCustomRates] = useState(false)
   const [selected, select] = useState(''),
-    [live, setLive] = useState(false),
+    [wantsLive, setLive] = useState(false),
     [account, setAccount] = useState('')
+  const live = !ios && wantsLive
   const [modal, show] = useState(''),
     [log, setLog] = useState<Receipt[]>([]),
     [page, setPage] = useState('Dashboard')
@@ -268,19 +276,44 @@ function App() {
                 ? 'Checking tGBP liquidity on Ethereum…'
                 : 'Waiting for quotes…')
   const receipt = log[0]
+  const marketSwitch = !live && (
+    <div className="choices pool-switch" role="group" aria-label="Market data">
+      <button disabled={pending} aria-pressed={isPublic} onClick={() => dataMode(false)}>
+        Public data
+      </button>
+      <button disabled={pending} aria-pressed={demo} onClick={() => dataMode(true)}>
+        Demo
+      </button>
+    </div>
+  )
   return (
     <>
       <header>
         <div className="bar">
           <Brand />
-          <nav>
-            {['Dashboard', 'History'].map((p) => (
-              <button key={p} aria-pressed={page === p} onClick={() => setPage(p)}>
-                {p}
-                {p === 'History' && log.length > 0 && <small>{log.length}</small>}
+          {ios && page === 'Dashboard' ? (
+            <nav>
+              {marketSwitch}
+              <button
+                className="device-history"
+                onClick={async () => {
+                  if (!(await openDeviceHistory())) setPage('History')
+                }}
+              >
+                <History size={17} />
+                History
               </button>
-            ))}
-          </nav>
+            </nav>
+          ) : (
+            <nav>
+              {['Dashboard', 'History'].map((p) => (
+                <button key={p} aria-pressed={page === p} onClick={() => setPage(p)}>
+                  {p}
+                  {p === 'History' && log.length > 0 && <small>{log.length}</small>}
+                </button>
+              ))}
+            </nav>
+          )}
           <div className="tools">
             <span className="engine-state">
               <i
@@ -298,17 +331,24 @@ function App() {
               <Clock3 size={15} />
               {clock(now)} UTC
             </span>
-            <div className="modes">
-              <button aria-pressed={!live} disabled={pending} onClick={() => chooseMode(false)}>
-                <FlaskConical />
-                Paper
+            {ios ? (
+              <button className="paper-info" onClick={() => show('live')}>
+                <FlaskConical size={15} />
+                Paper only
               </button>
-              <button aria-pressed={live} disabled={pending} onClick={() => chooseMode(true)}>
-                <Radio />
-                Live
-              </button>
-            </div>
-            {config.live && (
+            ) : (
+              <div className="modes">
+                <button aria-pressed={!live} disabled={pending} onClick={() => chooseMode(false)}>
+                  <FlaskConical />
+                  Paper
+                </button>
+                <button aria-pressed={live} disabled={pending} onClick={() => chooseMode(true)}>
+                  <Radio />
+                  Live
+                </button>
+              </div>
+            )}
+            {!ios && config.live && (
               <button
                 aria-label={account ? 'Wallet details' : 'Connect wallet'}
                 className="wallet"
@@ -339,12 +379,21 @@ function App() {
             <div className="head">
               <h2>
                 <Waypoints />
-                Atomic execution
+                {ios ? 'Paper trade' : 'Atomic execution'}
               </h2>
-              <span className={'badge ' + (live ? 'warn' : '')}>
-                <span />
-                {live ? 'Live · chain ' + config?.live?.chainId : 'Paper mode'}
-              </span>
+              {ios ? (
+                <button
+                  className="route-shortcut"
+                  onClick={() => document.querySelector('.feed')?.scrollIntoView()}
+                >
+                  View routes ({rows.length})
+                </button>
+              ) : (
+                <span className={'badge ' + (live ? 'warn' : '')}>
+                  <span />
+                  {live ? 'Live · chain ' + config?.live?.chainId : 'Paper mode'}
+                </span>
+              )}
             </div>
             <div className="exec-body">
               <div className="ticket">
@@ -421,6 +470,7 @@ function App() {
                     <input
                       aria-label="Custom slippage"
                       type="number"
+                      inputMode="decimal"
                       min=".01"
                       max="5"
                       step=".01"
@@ -436,12 +486,12 @@ function App() {
                   disabled={
                     pending || !quote || !bps || expired(quote) || !!fault || (live && !fresh(quote))
                   }
-                  onClick={() => (live && !account ? wallet() : quote && book.submit(quote, bps))}
+                  onClick={() => (!ios && live && !account ? wallet() : quote && book.submit(quote, bps))}
                 >
                   {live ? <ShieldCheck size={18} /> : <Play size={16} fill="currentColor" />}
                   {pending
                     ? 'Checking…'
-                    : live
+                    : !ios && live
                       ? account
                         ? 'Execute Atomic Hop'
                         : 'Connect wallet'
@@ -475,16 +525,7 @@ function App() {
                 <SlidersHorizontal />
               </button>
             </div>
-            {!live && (
-              <div className="choices pool-switch" aria-label="Market data">
-                <button disabled={pending} aria-pressed={isPublic} onClick={() => dataMode(false)}>
-                  Public data
-                </button>
-                <button disabled={pending} aria-pressed={demo} onClick={() => dataMode(true)}>
-                  Demo
-                </button>
-              </div>
-            )}
+            {!ios && marketSwitch}
             {demo && (
               <div className="pool-info">
                 <strong>Simulated market</strong>
@@ -580,7 +621,7 @@ function App() {
                 title="Time to evaluate and rank routes, excluding transport and rendering"
               >
                 <Cpu size={14} />
-                {connected ? 'Eval' : isPublic ? 'RPC' : 'Preview'}{' '}
+                {connected || (ios && !isPublic) ? 'Eval' : isPublic ? 'RPC' : 'Preview'}{' '}
                 {book.evalUs == null
                   ? isPublic
                     ? market
@@ -683,10 +724,10 @@ function App() {
                         <Path q={q} />
                       </td>
                       <td>{hash ? 'Submitted' : paper ? 'Public estimate' : 'Demo'}</td>
-                      <td>{gbp(q.input)}</td>
-                      <td>{gbp(q.out)}</td>
-                      <td>{gbp(q.gas)}</td>
-                      <td className={tone(q.net)}>
+                      <td data-field="In">{gbp(q.input)}</td>
+                      <td data-field="Out">{gbp(q.out)}</td>
+                      <td data-field="Gas">{gbp(q.gas)}</td>
+                      <td data-field="Net" className={tone(q.net)}>
                         {hash || paper ? 'Est. ' : ''}
                         {money(q.net)}
                       </td>
@@ -788,7 +829,28 @@ function App() {
               </button>
             </>
           )}
-          {modal === 'live' && (
+          {ios && modal === 'live' && (
+            <>
+              <h2>
+                <FlaskConical /> Paper trading only
+              </h2>
+              <p>
+                This iPhone beta cannot connect a wallet or send trades. Live execution is unavailable.
+              </p>
+              <p>
+                <strong>Public data</strong> uses market prices. A simulation records an estimate. It
+                costs nothing.
+              </p>
+              <p>
+                <strong>Demo</strong> creates practice prices on your phone, even offline. Simulating a
+                trade changes those prices.
+              </p>
+              <button className="primary" onClick={() => show('')}>
+                Back to dashboard
+              </button>
+            </>
+          )}
+          {!ios && modal === 'live' && (
             <>
               <h2>
                 <Radio />
@@ -824,7 +886,7 @@ function App() {
               </button>
             </>
           )}
-          {modal === 'wallet' && (
+          {!ios && modal === 'wallet' && (
             <>
               <h2>Wallet</h2>
               <p>{account}</p>
@@ -839,7 +901,7 @@ function App() {
               </button>
             </>
           )}
-          {modal === 'error' && (
+          {!ios && modal === 'error' && (
             <>
               <h2>Wallet connection</h2>
               <p>{book.error}</p>

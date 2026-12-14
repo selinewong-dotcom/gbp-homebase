@@ -35,9 +35,27 @@ const fxProxy: Connect.NextHandleFunction = async (req, res, next) => {
   }
 }
 export default defineConfig(({ mode }) => ({
-  // a hosted build is read-only even if the local checkout has wallet dependencies.
-  define: mode === 'hosted' ? { 'import.meta.env.VITE_FX_URL': 'undefined' } : {},
+  // the mobile and hosted builds stay read-only even with local wallet dependencies.
+  envPrefix: mode === 'ios' ? [] : 'VITE_',
+  define: mode === 'hosted' || mode === 'ios' ? { 'import.meta.env.VITE_FX_URL': 'undefined' } : {},
   plugins: [
+    mode === 'ios' && {
+      name: 'ios-bundle',
+      transformIndexHtml: {
+        order: 'pre',
+        handler(html) {
+          // the app bundles the complete desk in one file. only the native bridge can reach the network.
+          const policy =
+            "default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'"
+          return html.replace(
+            '</head>',
+            `<meta http-equiv="Content-Security-Policy" content="${policy}" />
+            <link rel="stylesheet" href="/ios.css" />
+          </head>`,
+          )
+        },
+      },
+    },
     {
       name: 'public-fx',
       configureServer(server) {
@@ -52,7 +70,14 @@ export default defineConfig(({ mode }) => ({
   base: './',
   envDir: '..',
   resolve: {
-    alias: { 'desk-wallet': fileURLToPath(new URL('./frontend/' + (mode === 'hosted' ? 'paper-wallet' : adapter) + '.mjs', import.meta.url)) },
+    alias: {
+      'desk-wallet': fileURLToPath(
+        new URL(
+          './frontend/' + (mode === 'hosted' || mode === 'ios' ? 'paper-wallet' : adapter) + '.mjs',
+          import.meta.url,
+        ),
+      ),
+    },
   },
   server: { host: '127.0.0.1', strictPort: true, port: 5173 },
   preview: { host: '127.0.0.1', strictPort: true, port: 4173 },

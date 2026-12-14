@@ -8,3 +8,16 @@ dist/
 .DS_Store
 
 target/
+
+# local iphone builds and signing
+ios/.build/
+ios/Homebase/desk.html
+ios/Signing.local.xcconfig
+xcuserdata/
+*.xcuserstate
+*.xcarchive/
+*.ipa
+*.p12
+*.p8
+*.mobileprovision
+ios/GBPHomebase-iPhone.zip

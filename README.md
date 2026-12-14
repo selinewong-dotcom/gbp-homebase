@@ -2,6 +2,10 @@
 
 GBP Homebase combines Raven's route search with Market Desk's FX monitor. It opens in **Paper** mode using **Public data**. You can check market prices without a wallet, API key or funded account.
 
+## iphone beta
+
+the [iphone project and testflight guide](ios/README.md) cover building and signing the paper-only app. run `npm run test:ios` from the repository root on macos after installing dependencies.
+
 ## Try the dashboard
 
 requires Node.js 24/newer

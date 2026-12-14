@@ -1,3 +1,4 @@
+import { ios, marketRequest } from './ios.ts'
 import type { Currency, Point } from './fx.ts'
 
 const hosted = import.meta.env?.MODE === 'hosted'
@@ -24,7 +25,11 @@ async function closes(
   through: number,
   signal: AbortSignal,
 ): Promise<Map<number, number>> {
-  const response = await fetch(url, { signal, cache: 'no-store', credentials: hosted ? 'same-origin' : 'omit' })
+  const response = await marketRequest(url, {
+    signal,
+    cache: 'no-store',
+    credentials: hosted ? 'same-origin' : 'omit',
+  })
   if (!response.ok) throw Error('GMO history HTTP ' + response.status)
   const body = await response.json()
   if (body?.status !== 0 || !Array.isArray(body.data)) throw Error('Invalid GMO history')
@@ -52,6 +57,7 @@ async function closes(
 
 async function quotes(pair: Pair, start: number, end: number, signal: AbortSignal): Promise<Book> {
   const local =
+    !ios &&
     typeof location !== 'undefined' &&
     location.protocol === 'http:' &&
     (location.hostname === 'localhost' || location.hostname === '127.0.0.1')

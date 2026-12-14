@@ -19,7 +19,11 @@
     "bench": "cargo run --locked --release --manifest-path engine/Cargo.toml --example bench",
     "check:public": "node check-public.mjs",
     "build:hosted": "tsc --noEmit && node hosted/build.mjs",
-    "test:hosted": "node --test hosted/worker.test.mjs"
+    "test:hosted": "node --test hosted/worker.test.mjs",
+    "build:ios": "tsc --noEmit && vite build --mode ios --outDir ../ios/.build/web && node inline.mjs --ios",
+    "test:ios": "npm run build:ios && bash ios/tools/check.sh",
+    "ios:archive": "npm run test:ios && bash ios/tools/archive.sh",
+    "ios:package": "npm run test:ios && bash ios/tools/package.sh"
   },
   "dependencies": {
     "lucide-react": "0.575.0",

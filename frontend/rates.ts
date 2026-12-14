@@ -1,9 +1,11 @@
+import { ios, marketRequest } from './ios.ts'
 import { useEffect, useState } from 'react'
 import { currencies } from './fx'
 import { append, dailyRates, dayMs, readTickers, midpoints, referenceHistory, symbols } from './feeds'
 import type { Source, Feeds } from './feeds'
 
-const local = location.protocol === 'http:' && ['localhost', '127.0.0.1'].includes(location.hostname)
+const local =
+  !ios && location.protocol === 'http:' && ['localhost', '127.0.0.1'].includes(location.hostname)
 const hosted = import.meta.env.MODE === 'hosted'
 const base = local || hosted ? '/gmo-fx' : 'https://forex-api.coin.z.com/public/v1'
 const empty = (source: Source): Feeds => ({
@@ -64,7 +66,7 @@ export function useRates(source: Source) {
       const abort = () => request.abort()
       signal.addEventListener('abort', abort, { once: true })
       try {
-        const response = await fetch(url, {
+        const response = await marketRequest(url, {
           signal: request.signal,
           cache: 'no-store',
           credentials: hosted ? 'same-origin' : 'omit',
@@ -108,7 +110,7 @@ export function useRates(source: Source) {
       }
       // Some browsers block cross-origin REST from file URLs. Use GMO's public socket in that case.
       function subscribe() {
-        if (signal.aborted || socket || local || typeof fetch === 'undefined') return
+        if (ios || signal.aborted || socket || local || typeof fetch === 'undefined') return
         const ws = new WebSocket('wss://forex-api.coin.z.com/ws/public/v1')
         socket = ws
         ws.onopen = () =>
