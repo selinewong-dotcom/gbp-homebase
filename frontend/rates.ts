@@ -4,7 +4,8 @@ import { append, dailyRates, dayMs, readTickers, midpoints, referenceHistory, sy
 import type { Source, Feeds } from './feeds'
 
 const local = location.protocol === 'http:' && ['localhost', '127.0.0.1'].includes(location.hostname)
-const base = local ? '/gmo-fx' : 'https://forex-api.coin.z.com/public/v1'
+const hosted = import.meta.env.MODE === 'hosted'
+const base = local || hosted ? '/gmo-fx' : 'https://forex-api.coin.z.com/public/v1'
 const empty = (source: Source): Feeds => ({
   source,
   ticks: {},
@@ -33,7 +34,7 @@ async function daily(load: (url: string) => Promise<any>) {
   nextDaily = now + 3600000
   let data, snapshot
   try {
-    data = await load('https://open.er-api.com/v6/latest/GBP')
+    data = await load(hosted ? '/api/daily' : 'https://open.er-api.com/v6/latest/GBP')
     snapshot = dailyRates(data, Date.now())
   } catch (e) {
     nextDaily = Date.now() + (e instanceof Error && e.message === 'HTTP 429' ? 3600000 : 60000)
@@ -66,7 +67,7 @@ export function useRates(source: Source) {
         const response = await fetch(url, {
           signal: request.signal,
           cache: 'no-store',
-          credentials: 'omit',
+          credentials: hosted ? 'same-origin' : 'omit',
         })
         if (!response.ok) throw Error('HTTP ' + response.status)
         return await response.json()
@@ -147,7 +148,7 @@ export function useRates(source: Source) {
             currencies.join(',') +
             '&from=' +
             from
-          patch({ archive: referenceHistory(await load(url), Date.now()) })
+          patch({ archive: referenceHistory(await load(hosted ? '/api/history' : url), Date.now()) })
           nextHistory = Date.now() + 3600000
         }, 60000),
       )

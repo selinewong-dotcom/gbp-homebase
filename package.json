@@ -17,7 +17,9 @@
     "test:rust": "cargo test --locked --manifest-path engine/Cargo.toml",
     "test:ws": "cargo test --manifest-path engine/server/Cargo.toml",
     "bench": "cargo run --locked --release --manifest-path engine/Cargo.toml --example bench",
-    "check:public": "node check-public.mjs"
+    "check:public": "node check-public.mjs",
+    "build:hosted": "tsc --noEmit && node hosted/build.mjs",
+    "test:hosted": "node --test hosted/worker.test.mjs"
   },
   "dependencies": {
     "lucide-react": "0.575.0",

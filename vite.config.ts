@@ -34,7 +34,9 @@ const fxProxy: Connect.NextHandleFunction = async (req, res, next) => {
     res.end()
   }
 }
-export default defineConfig({
+export default defineConfig(({ mode }) => ({
+  // a hosted build is read-only even if the local checkout has wallet dependencies.
+  define: mode === 'hosted' ? { 'import.meta.env.VITE_FX_URL': 'undefined' } : {},
   plugins: [
     {
       name: 'public-fx',
@@ -50,7 +52,7 @@ export default defineConfig({
   base: './',
   envDir: '..',
   resolve: {
-    alias: { 'desk-wallet': fileURLToPath(new URL('./frontend/' + adapter + '.mjs', import.meta.url)) },
+    alias: { 'desk-wallet': fileURLToPath(new URL('./frontend/' + (mode === 'hosted' ? 'paper-wallet' : adapter) + '.mjs', import.meta.url)) },
   },
   server: { host: '127.0.0.1', strictPort: true, port: 5173 },
   preview: { host: '127.0.0.1', strictPort: true, port: 4173 },
@@ -61,4 +63,4 @@ export default defineConfig({
     modulePreload: false,
     rollupOptions: { output: { inlineDynamicImports: true } },
   },
-})
+}))

@@ -11,5 +11,5 @@
     "noEmit": true,
     "types": ["node", "vite/client"]
   },
-  "include": ["frontend", "engine/*.ts", "vite.config.ts"]
+  "include": ["frontend", "engine/*.ts", "hosted/*.ts", "vite.config.ts"]
 }

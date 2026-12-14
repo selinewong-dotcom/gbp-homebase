@@ -346,10 +346,10 @@ async function snapshot(
   if (!routes.length)
     notes.push(
       exits.length < 2
-        ? 'Fewer than two active tGBP pools. No closed route.'
+        ? 'Fewer than two active tGBP pools. A round trip needs one pool to leave tGBP and another to return.'
         : 'No closed tGBP routes in this market.',
     )
-  if (!rate || !freshEth(rate.ethAt)) notes.push('No recent ETH/GBP trade. Net estimates paused.')
+  if (!rate || !freshEth(rate.ethAt)) notes.push('No recent ETH/GBP price to convert gas to pounds.')
   else {
     data.ethAt = rate.ethAt
     data.ethGBP = rate.ethGBP

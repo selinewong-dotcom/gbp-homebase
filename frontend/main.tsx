@@ -24,7 +24,7 @@ import { homes, validSize, stale } from './demo/brain'
 import type { Quote, Home } from './demo/brain'
 import { Market, clock, gbp, sign, tone, pct } from './Market'
 import { Token, Path } from './Tokens'
-import { useBook, expiredMarket, connectWallet } from './desk'
+import { useBook, expiredMarket, connectWallet, hosted } from './desk'
 import { useRates } from './rates'
 import { latest } from './feeds'
 import { currencies } from './fx'
@@ -193,7 +193,7 @@ function App() {
     setLog((old) => [r, ...old])
     show('receipt')
   })
-  const { quotes, config, fault, pending } = book
+  const { quotes, config, fault, pending, execution } = book
   const market = book.market
   const fx = useRates(demo ? 'sim' : customRates && config.customFx ? 'custom' : 'public')
   const expired = (q: Quote) => stale(q, now) || (isPublic && expiredMarket(market, now))
@@ -308,15 +308,17 @@ function App() {
                 Live
               </button>
             </div>
-            <button
-              aria-label={account ? 'Wallet details' : 'Connect wallet'}
-              className="wallet"
-              disabled={pending}
-              onClick={() => (account ? show('wallet') : wallet())}
-            >
-              <Wallet size={17} />
-              <span>{account ? account.slice(0, 6) + '…' + account.slice(-4) : 'Connect wallet'}</span>
-            </button>
+            {config.live && (
+              <button
+                aria-label={account ? 'Wallet details' : 'Connect wallet'}
+                className="wallet"
+                disabled={pending}
+                onClick={() => (account ? show('wallet') : wallet())}
+              >
+                <Wallet size={17} />
+                <span>{account ? account.slice(0, 6) + '…' + account.slice(-4) : 'Connect wallet'}</span>
+              </button>
+            )}
             <button className="icon" aria-label="Desk settings" onClick={() => show('settings')}>
               <Settings2 />
             </button>
@@ -483,6 +485,12 @@ function App() {
                 </button>
               </div>
             )}
+            {demo && (
+              <div className="pool-info">
+                <strong>Simulated market</strong>
+                <p>Prices, pools and gas are generated for practice. Profits are fictional.</p>
+              </div>
+            )}
             {isPublic && (
               <div className="pool-info">
                 <div className="between">
@@ -506,7 +514,7 @@ function App() {
                       </span>
                     </div>
                     <div className="between">
-                      <span>{market.poolCount} tGBP pools</span>
+                      <span>{market.poolCount} tGBP {market.poolCount === 1 ? 'pool' : 'pools'}</span>
                       <span title="Base fee plus estimated priority fee">
                         {(market.baseGwei + market.tipGwei).toPrecision(4)} gwei
                       </span>
@@ -521,8 +529,8 @@ function App() {
                     )}
                     <div className="between">
                       <span>{market.rpc}</span>
-                      <span className={stale(market, now) ? 'loss' : ''}>
-                        {stale(market, now) ? 'Expired' : 'Checked ' + clock(market.at)}
+                      <span className={quotes.length && expiredMarket(market, now) ? 'loss' : ''}>
+                        {quotes.length > 0 && expiredMarket(market, now) ? 'Expired' : 'Checked ' + clock(market.at)}
                       </span>
                     </div>
                     {market.note && quotes.length > 0 && <p>{market.note}</p>}
@@ -531,6 +539,7 @@ function App() {
                   <p>Read-only quotes for tGBP. No wallet needed.</p>
                 )}
                 <p>Estimates assume 1 tGBP = £1 and 1 USDC = $1.</p>
+                <button onClick={() => show('settings')}>View data sources</button>
               </div>
             )}
             {filters && (
@@ -785,12 +794,31 @@ function App() {
                 <Radio />
                 Live mode unavailable
               </h2>
-              <p>
-                {connected
-                  ? 'Configure a verified V3 market and rebuild the frontend with viem.'
-                  : 'Run the Rust service and the local dashboard with a verified Uniswap V3 configuration and viem.'}
-              </p>
-              <p>Paper quotes cannot be submitted to a wallet.</p>
+              <p>Public data lets you check prices. Live mode lets you send a real trade.</p>
+              {!execution.local ? (
+                <p>
+                  {hosted ? 'This hosted app' : 'This standalone preview'} is read-only. It can show
+                  market prices and simulate trades without access to your wallet or your local Rust service.
+                </p>
+              ) : (
+                <>
+                  {!execution.connected ? (
+                    <p>The dashboard cannot reach the Rust engine. Start it with <code>npm run engine</code>.</p>
+                  ) : !execution.liveMarket && (
+                    <p>
+                      The Rust engine is connected, but has no live market configured. It needs a
+                      verified pool and router configuration (<code>LIVE_CONFIG</code>) and an
+                      Ethereum connection (<code>RPC_URL</code>).
+                    </p>
+                  )}
+                  {!execution.walletBuild && (
+                    <p>
+                      This build cannot send transactions. The local dashboard needs the <code>viem</code> wallet library and a restart or rebuild.
+                    </p>
+                  )}
+                </>
+              )}
+              <p>Connecting a wallet alone won’t enable Live. An empty route list is a separate market check.</p>
               <button className="primary" onClick={() => show('')}>
                 Stay in paper mode
               </button>
@@ -839,6 +867,7 @@ function App() {
                 Desk settings
               </h2>
               <h3>GBP reference rates</h3>
+              {demo && <p>Demo generates the FX chart and rates on this device.</p>}
               {!live && (
                 <button className="source between" disabled={pending} onClick={() => dataMode(true)}>
                   Demo · simulated FX and pools {demo && <Check size={16} />}
@@ -887,10 +916,35 @@ function App() {
               )}
               {fx.source === 'public' && (
                 <p>
-                  Times in UTC. GMO Coin supplies midpoints for USD and JPY. EUR uses the inverse EUR/GBP
-                  quote. CHF uses two yen pairs. IDR and KWD use daily references. Frankfurter supplies
-                  daily history. FX rates do not set swap prices.
+                  Times in UTC. GMO Coin supplies intraday prices. EUR uses the inverse EUR/GBP rate
+                  and CHF uses two yen pairs. ExchangeRate-API and Frankfurter provide daily rates,
+                  including IDR and KWD. The FX chart does not set swap prices.
                 </p>
+              )}
+              <h3>Swap prices and gas</h3>
+              {demo ? (
+                <p>
+                  Demo generates 16 pools, simulated fees and gas. The venue names are examples.
+                  No market API supplies these returns.
+                </p>
+              ) : live ? (
+                <p>The local Rust engine reads the configured Uniswap v3 pools and gas feed.</p>
+              ) : (
+                <>
+                  <p>
+                    {connected
+                      ? 'The Rust engine checks two tGBP/USDC pools on Uniswap v3 via PublicNode.'
+                      : 'The app checks Uniswap v3 on Ethereum via PublicNode or dRPC. It looks for tGBP routes through USDC, EURC, USDT and WETH.'}
+                    {' '}A round trip needs two different pools with enough liquidity to leave tGBP and return.
+                  </p>
+                  <p>
+                    Ethereum supplies gas fees. {connected ? 'Coinbase converts' : 'Coinbase or Kraken converts'} the
+                    ETH cost to pounds. Quotes expire after five seconds.
+                  </p>
+                  {market && (
+                    <p>Block {market.block} · {market.rpc} · {clock(market.blockTime)} UTC</p>
+                  )}
+                </>
               )}
               <h3>{home} peg</h3>
               <p>

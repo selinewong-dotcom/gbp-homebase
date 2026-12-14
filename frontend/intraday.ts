@@ -1,5 +1,6 @@
 import type { Currency, Point } from './fx.ts'
 
+const hosted = import.meta.env?.MODE === 'hosted'
 const minute = 60_000
 const day = 1440 * minute
 // GMO's YYYYMMDD session begins at 06:00 JST, i.e. 21:00 UTC the previous day.
@@ -23,7 +24,7 @@ async function closes(
   through: number,
   signal: AbortSignal,
 ): Promise<Map<number, number>> {
-  const response = await fetch(url, { signal, cache: 'no-store', credentials: 'omit' })
+  const response = await fetch(url, { signal, cache: 'no-store', credentials: hosted ? 'same-origin' : 'omit' })
   if (!response.ok) throw Error('GMO history HTTP ' + response.status)
   const body = await response.json()
   if (body?.status !== 0 || !Array.isArray(body.data)) throw Error('Invalid GMO history')
@@ -54,7 +55,7 @@ async function quotes(pair: Pair, start: number, end: number, signal: AbortSigna
     typeof location !== 'undefined' &&
     location.protocol === 'http:' &&
     (location.hostname === 'localhost' || location.hostname === '127.0.0.1')
-  const base = local ? '/gmo-fx' : 'https://forex-api.coin.z.com/public/v1'
+  const base = local || hosted ? '/gmo-fx' : 'https://forex-api.coin.z.com/public/v1'
   const date = new Date(start + shift).toISOString().slice(0, 10).replaceAll('-', '')
   const url = base + '/klines?symbol=' + pair + '&interval=1min&date=' + date
   const through = Math.min(start + day, end)

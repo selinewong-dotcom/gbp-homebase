@@ -4,12 +4,22 @@ GBP Homebase combines Raven's route search with Market Desk's FX monitor. It ope
 
 ## Try the dashboard
 
-After cloning the repository, use Node.js 24 or newer to build the standalone dashboard from the project root.
+requires Node.js 24/newer
 
 ```sh
 npm ci
 npm run build
 ```
+
+to build 
+
+and run both on separate terminals to start app
+
+```sh
+npm run engine
+npm run dev
+```
+
 
 Open `dist/index.html` in a current browser. The standalone build is paper only. An internet connection is needed for public data. If the browser blocks requests from a local file, use the local setup below. Missing prices stay unavailable. To use the deterministic simulator, choose **Demo** in the route panel.
 

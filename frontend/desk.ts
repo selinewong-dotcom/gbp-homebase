@@ -15,7 +15,8 @@ export async function connectWallet() {
   if (!address) throw Error('Choose a wallet account.')
   return address as string
 }
-const local = location.protocol === 'http:' && ['localhost', '127.0.0.1'].includes(location.hostname)
+export const hosted = import.meta.env.MODE === 'hosted'
+const local = !hosted && location.protocol === 'http:' && ['localhost', '127.0.0.1'].includes(location.hostname)
 export function expiredMarket(book: PublicBook | undefined, now: number) {
   return (
     !book ||
@@ -45,6 +46,8 @@ export function useBook(
   })
   const [quotes, setQuotes] = useState<Quote[]>([])
   const [market, setMarket] = useState<PublicBook>()
+  const [liveMarket, setLiveMarket] = useState(false)
+  const [viaServer, setViaServer] = useState(hosted)
   const [refresh, reload] = useState(0)
   const [origin, setOrigin] = useState('')
   const mode = live ? 'live' : isPublic ? 'public' : 'demo'
@@ -63,9 +66,9 @@ export function useBook(
   const offline = !local
   const direct = isPublic && (!socket || !config.public)
   const state = direct
-    ? 'Browser RPC'
+    ? viaServer ? 'Hosted quotes' : 'Browser RPC'
     : offline
-      ? 'Browser preview'
+      ? hosted ? 'Demo simulator' : 'Browser preview'
       : socket
         ? 'Rust connected'
         : 'Rust offline'
@@ -93,6 +96,7 @@ export function useBook(
           return
         }
         if (msg.kind === 'hello') {
+          setLiveMarket(!!msg.live)
           setConfig((c) => ({ ...c, public: msg.public === true, live: canExecute ? msg.live : null }))
           setSocket(ws)
           setFault('')
@@ -125,6 +129,7 @@ export function useBook(
       ws.onclose = () => {
         if (disposed) return
         setSocket(undefined)
+        setLiveMarket(false)
         setConfig((c) => ({ ...c, live: null, public: false }))
         if (modeRef.current !== 'public') {
           setQuotes([])
@@ -160,8 +165,22 @@ export function useBook(
         let delay = 5000
         if (!document.hidden) {
           try {
-            const next = await publicBook(size, ctl.signal)
+            let next: PublicBook | undefined
+            if (hosted) {
+              try {
+                const response = await fetch('/api/market?size=' + size.toFixed(2), {
+                  cache: 'no-store',
+                  signal: AbortSignal.any([ctl.signal, AbortSignal.timeout(9000)]),
+                })
+                if (response.ok) next = await response.json()
+              } catch {
+                // a failed relay can still fall back to read-only public providers.
+              }
+            }
+            const relayed = !!next
+            next ??= await publicBook(size, ctl.signal)
             if (ctl.signal.aborted || seq.current !== id) return
+            setViaServer(relayed)
             setMarket(next)
             setOrigin('public')
             setCount(next.routeCount)
@@ -271,6 +290,7 @@ export function useBook(
         mode === origin,
     ),
     state,
+    execution: { local, connected: !!socket, liveMarket, walletBuild: canExecute },
     market: isPublic && origin === 'public' ? market : undefined,
     retry: () => reload((n) => n + 1),
     config,
