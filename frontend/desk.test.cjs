@@ -23,7 +23,7 @@ for (const rust of [false, true])
       const dom = new JSDOM(html, {
         runScripts: 'outside-only',
         pretendToBeVisual: true,
-        url: rust ? 'http://127.0.0.1:5173/' : 'file:///demo/index.html',
+        url: rust ? 'http://127.0.0.1:5173/#desk' : 'file:///demo/index.html#desk',
       })
       const { window: w } = dom
       const doc = w.document
@@ -150,7 +150,7 @@ test('public UI uses provider timestamps, no fill or wallet command, rejects exp
   const dom = new JSDOM(html, {
     runScripts: 'outside-only',
     pretendToBeVisual: true,
-    url: 'http://127.0.0.1:5173/',
+    url: 'http://127.0.0.1:5173/#desk',
   })
   const w = dom.window,
     doc = w.document

@@ -31,6 +31,7 @@ import { currencies } from './fx'
 import type { Receipt } from './desk'
 import { ios, openDeviceHistory } from './ios'
 import './style.css'
+import { Landing } from './landing/Landing'
 
 if (ios) document.documentElement.classList.add('ios')
 
@@ -42,9 +43,9 @@ const nice = (v: number) =>
     minimumFractionDigits: 2,
     maximumFractionDigits: v < 0.1 ? 8 : v < 10 ? 6 : 4,
   })
-function Brand() {
+function Brand({ onHome }: { onHome: () => void }) {
   return (
-    <div className="brand">
+    <button className="brand" onClick={onHome} aria-label="Back to globe">
       <svg viewBox="0 0 34 30" width="33" height="30" aria-hidden>
         <path fill="#1681dc" d="M1 27V16L11 6v11z" />
         <path fill="#39a7ff" d="M12 27V13L22 3v14z" />
@@ -53,7 +54,7 @@ function Brand() {
       <h1>
         GBP <span>Homebase</span>
       </h1>
-    </div>
+    </button>
   )
 }
 function Slippage({ amount, bps }: { amount: number; bps: number }) {
@@ -168,7 +169,7 @@ function Breakdown({
     </div>
   )
 }
-function App() {
+function Desk({ onHome }: { onHome: () => void }) {
   const [epoch] = useState(Date.now),
     [now, time] = useState(Date.now)
   const [home, setHome] = useState<Home>('tGBP'),
@@ -290,7 +291,7 @@ function App() {
     <>
       <header>
         <div className="bar">
-          <Brand />
+          <Brand onHome={onHome} />
           {ios && page === 'Dashboard' ? (
             <nav>
               {marketSwitch}
@@ -1032,4 +1033,20 @@ function App() {
     </>
   )
 }
+function App() {
+  const [landing, setLanding] = useState(location.hash !== '#desk')
+  const [visited, setVisited] = useState(!landing)
+  function navigate(home: boolean) {
+    if (!home) setVisited(true)
+    setLanding(home)
+    document.documentElement.scrollTop = 0
+  }
+  return (
+    <>
+      {landing && <Landing openDesk={() => navigate(false)} />}
+      {visited && <div hidden={landing}><Desk onHome={() => navigate(true)} /></div>}
+    </>
+  )
+}
+
 createRoot(document.getElementById('root')!).render(<App />)

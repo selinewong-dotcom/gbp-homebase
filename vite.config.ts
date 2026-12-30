@@ -83,6 +83,8 @@ export default defineConfig(({ mode }) => ({
   preview: { host: '127.0.0.1', strictPort: true, port: 4173 },
   build: {
     target: 'es2022',
+    // bundle both textures in the offline iphone and standalone web builds.
+    assetsInlineLimit: 600_000,
     outDir: '../dist',
     emptyOutDir: true,
     modulePreload: false,

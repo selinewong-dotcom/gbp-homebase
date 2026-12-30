@@ -75,6 +75,22 @@ test('the bundled iphone desk reads prices and reports simulated fills through n
     this.open = false
   }
   w.eval(find('script').textContent)
+  await until(() => find('#landing')?.shadowRoot?.querySelector('nav button'))
+  const landing = find('#landing').shadowRoot
+  const choices = landing.querySelectorAll('nav button')
+  assert.equal(choices.length, 6)
+  choices[2].click()
+  await until(() => landing.querySelector('.forecast').textContent.includes('GBP / IDR'))
+  assert.match(landing.querySelector('.forecast').textContent, /Demo/)
+  landing.querySelector('#add').click()
+  assert.ok(landing.querySelector('dialog').open)
+  landing.querySelector('#save').click()
+  await until(() => landing.querySelector('#list').textContent.includes('21,500'))
+  landing.querySelector('#list button').click()
+  await until(() => !landing.querySelector('#list').textContent)
+  landing.querySelector('.close').click()
+  assert.equal(calls.length, 0)
+  landing.querySelector('.deskLink').click()
   await until(
     () => find('.big')?.textContent === '1.30000' && calls.some((c) => c.url.includes('drpc.org')),
   )
