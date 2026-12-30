@@ -1,4 +1,4 @@
-# GBP Homebase 2.2
+# GBP Homebase
 
 jumps on raven arbitrage route search with market desk dashboard + engine. it opens in **Paper** mode using **Public data**. no need for wallet/API key/funded account.
 
